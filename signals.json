@@ -1,35 +1,86 @@
 {
-  "last_updated": "2026-12-10 01:39 SAST",
+  "last_updated": "2026-12-10 01:42 SAST",
   "signals": [
     {
-      "event": "USD News Bundle (3 Releases)",
+      "event": "Federal Funds Rate",
       "time": "Wed 09 Dec \u00b7 21:00 SAST",
-      "forecast": "4.25% | \u2014 | \u2014",
-      "previous": "4.00% | \u2014 | \u2014",
       "direction": "SELL XAUUSD",
-      "signal": "OVERALL SELL XAUUSD BIAS",
-      "confidence": "74%",
-      "analysis": "Sub-readings lean hotter/pressured for Gold. Federal Funds Rate: 4.25% (prev 4.00%) \u00b7 FOMC Economic Projections: \u2014 (prev \u2014) \u00b7 FOMC Statement: \u2014 (prev \u2014)"
+      "signal": "SELL XAUUSD",
+      "confidence": "73%",
+      "net_score": "-1.00",
+      "analysis": "Net bearish Gold score (-1.00): hotter sub-readings outweigh softer or flat ones.",
+      "breakdown": [
+        {
+          "metric": "Federal Funds Rate",
+          "forecast": "4.25%",
+          "previous": "4.00%",
+          "note": "Federal Funds Rate: 4.25% > 4.00% (hotter inflation -> Gold bearish)"
+        },
+        {
+          "metric": "FOMC Economic Projections",
+          "forecast": "\u2014",
+          "previous": "\u2014",
+          "note": "FOMC Economic Projections: pending forecast (\u2014 vs \u2014)"
+        },
+        {
+          "metric": "FOMC Statement",
+          "forecast": "\u2014",
+          "previous": "\u2014",
+          "note": "FOMC Statement: pending forecast (\u2014 vs \u2014)"
+        }
+      ]
     },
     {
       "event": "FOMC Press Conference",
       "time": "Wed 09 Dec \u00b7 21:30 SAST",
-      "forecast": "\u2014",
-      "previous": "\u2014",
       "direction": "WATCH",
-      "signal": "MIXED / WAIT FOR REACTION",
-      "confidence": "65%",
-      "analysis": "Forecast (\u2014) and Previous (\u2014) are flat/neutral; wait for release reaction."
+      "signal": "NO CLEAR EDGE \u2014 WAIT",
+      "confidence": "55%",
+      "net_score": "+0.00",
+      "analysis": "Mixed/flat sub-readings (net score +0.00): wait for post-release price reaction instead of pre-guessing.",
+      "breakdown": [
+        {
+          "metric": "FOMC Press Conference",
+          "forecast": "\u2014",
+          "previous": "\u2014",
+          "note": "FOMC Press Conference: pending forecast (\u2014 vs \u2014)"
+        }
+      ]
     },
     {
-      "event": "US CPI Bundle (Core & Headline)",
+      "event": "US CPI Release (Combined)",
       "time": "Thu 10 Dec \u00b7 15:30 SAST",
-      "forecast": "0.2% | 2.9% | -0.1%",
-      "previous": "0.3% | 2.6% | 0.4%",
-      "direction": "WATCH",
-      "signal": "MIXED SUB-READINGS \u2014 WAIT FOR DROP",
-      "confidence": "68%",
-      "analysis": "Sub-metrics point in different directions or sit flat, so pre-news bias is mixed. Core CPI m/m: 0.2% (prev 0.3%) \u00b7 Core CPI y/y: 2.9% (prev 2.6%) \u00b7 CPI m/m: -0.1% (prev 0.4%) \u00b7 CPI y/y: 3.7% (prev 3.7%)"
+      "direction": "BUY XAUUSD",
+      "signal": "BUY XAUUSD",
+      "confidence": "73%",
+      "net_score": "+1.00",
+      "analysis": "Net bullish Gold score (+1.00): softer sub-readings outweigh hotter or flat ones.",
+      "breakdown": [
+        {
+          "metric": "Core CPI m/m",
+          "forecast": "0.2%",
+          "previous": "0.3%",
+          "note": "Core CPI m/m: 0.2% < 0.3% (softer inflation -> Gold bullish)"
+        },
+        {
+          "metric": "Core CPI y/y",
+          "forecast": "2.9%",
+          "previous": "2.6%",
+          "note": "Core CPI y/y: 2.9% > 2.6% (hotter inflation -> Gold bearish)"
+        },
+        {
+          "metric": "CPI m/m",
+          "forecast": "-0.1%",
+          "previous": "0.4%",
+          "note": "CPI m/m: -0.1% < 0.4% (softer inflation -> Gold bullish)"
+        },
+        {
+          "metric": "CPI y/y",
+          "forecast": "3.7%",
+          "previous": "3.7%",
+          "note": "CPI y/y: 3.7% = 3.7% (flat / breakout watch)"
+        }
+      ]
     }
   ]
 }
