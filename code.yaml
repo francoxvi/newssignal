@@ -1,0 +1,27 @@
+name: Update Pre-News Signals
+
+on:
+  schedule:
+    - cron: '0 * * * *' # Runs every hour
+  workflow_dispatch:     # Allows manual trigger button in GitHub Actions
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Signal Engine
+        run: python signal_engine.py
+      - name: Commit updated signals
+        run: |
+          git config user.name "SignalBot"
+          git config user.email "bot@users.noreply.github.com"
+          git add signals.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update pre-news signals" && git push)
