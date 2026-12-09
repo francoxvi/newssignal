@@ -2,6 +2,7 @@ import re
 import json
 import datetime
 import urllib.request
+from collections import defaultdict
 from zoneinfo import ZoneInfo
 
 SAST = ZoneInfo("Africa/Johannesburg")
@@ -67,83 +68,127 @@ def fetch_upcoming_events():
                 )
         return events
     except Exception:
-        return [
-            {
-                "event": "US Consumer Price Index (CPI) YoY",
-                "time": "Thu 10 Dec · 15:30 SAST",
-                "forecast_raw": "3.7%",
-                "previous_raw": "3.7%",
-                "estimate": 3.7,
-                "prev": 3.7,
-            }
-        ]
+        return []
 
 
-def generate_pre_event_signal(ev):
-    name = ev["event"]
+def score_single_event(ev):
+    name = ev["event"].upper()
     est = ev["estimate"]
     prev = ev["prev"]
-    f_raw = ev["forecast_raw"]
-    p_raw = ev["previous_raw"]
 
-    if est is not None and prev is not None:
-        diff = est - prev
-        is_inflation_or_rate = any(
-            k in name.upper() for k in ["CPI", "INFLATION", "RATE", "PCE", "PPI"]
-        )
-        if is_inflation_or_rate:
-            if diff > 0:
-                direction = "SELL XAUUSD"
-                bias = "SELL XAUUSD / BUY USD"
-                reason = f"Forecast ({f_raw}) sits above Previous ({p_raw}), pointing to sticky inflation pressure that can weigh on Gold."
-                confidence = "74%"
-            elif diff < 0:
-                direction = "BUY XAUUSD"
-                bias = "BUY XAUUSD / SELL USD"
-                reason = f"Forecast ({f_raw}) sits below Previous ({p_raw}), pointing to softer inflation that can support Gold."
-                confidence = "77%"
-            else:
-                direction = "WATCH"
-                bias = "LIQUIDITY SWEEP / BREAKOUT"
-                reason = f"Forecast ({f_raw}) matches Previous ({p_raw}); watch for pre-release stop hunts and wait for confirmation."
-                confidence = "66%"
-        else:
-            if diff > 0:
-                direction = "SELL XAUUSD"
-                bias = "SELL XAUUSD / BUY INDICES"
-                reason = f"Stronger forecast ({f_raw} vs {p_raw}) leans toward USD strength ahead of the release."
-                confidence = "72%"
-            elif diff < 0:
-                direction = "BUY XAUUSD"
-                bias = "BUY XAUUSD / SELL USD"
-                reason = f"Softer forecast ({f_raw} vs {p_raw}) leans toward USD softness ahead of the release."
-                confidence = "71%"
-            else:
-                direction = "WATCH"
-                bias = "VOLATILITY WATCH"
-                reason = f"Forecast ({f_raw}) equals Previous ({p_raw}); manage risk around spread widening."
-                confidence = "65%"
+    if est is None or prev is None:
+        return 0.0
+
+    # Small tolerance so tiny differences like 0.01 don't over-trigger
+    diff = est - prev
+    if abs(diff) < 1e-9:
+        return 0.0
+
+    # Weight m/m and Core slightly higher than y/y
+    weight = 1.0
+    if "M/M" in name:
+        weight += 0.35
+    if "CORE" in name:
+        weight += 0.25
+
+    is_inflation_or_rate = any(
+        k in name for k in ["CPI", "INFLATION", "RATE", "PCE", "PPI"]
+    )
+
+    if is_inflation_or_rate:
+        # Higher inflation -> bearish XAUUSD (-1), lower inflation -> bullish XAUUSD (+1)
+        return (-1.0 if diff > 0 else 1.0) * weight
     else:
-        direction = "WATCH"
-        bias = "HIGH VOLATILITY WATCH"
-        reason = "Consensus numbers are pending or non-numeric; monitor key session levels before execution."
-        confidence = "62%"
+        # Stronger growth/jobs -> bearish XAUUSD (-1), softer -> bullish XAUUSD (+1)
+        return (-1.0 if diff > 0 else 1.0) * weight
 
-    return {
-        "event": name,
-        "time": ev["time"],
-        "forecast": f_raw,
-        "previous": p_raw,
-        "direction": direction,
-        "signal": bias,
-        "confidence": confidence,
-        "analysis": reason,
-    }
+
+def build_grouped_signals(events):
+    grouped = defaultdict(list)
+    for ev in events:
+        grouped[ev["time"]].append(ev)
+
+    signals = []
+    for time_str, group in grouped.items():
+        if len(group) == 1:
+            ev = group[0]
+            score = score_single_event(ev)
+            if score > 0.3:
+                direction, label, conf = "BUY XAUUSD", "BUY XAUUSD / SELL USD", "75%"
+                reason = f"Forecast ({ev['forecast_raw']}) vs Previous ({ev['previous_raw']}) leans supportive for Gold."
+            elif score < -0.3:
+                direction, label, conf = "SELL XAUUSD", "SELL XAUUSD / BUY USD", "74%"
+                reason = f"Forecast ({ev['forecast_raw']}) vs Previous ({ev['previous_raw']}) leans pressured for Gold."
+            else:
+                direction, label, conf = "WATCH", "MIXED / WAIT FOR REACTION", "65%"
+                reason = f"Forecast ({ev['forecast_raw']}) and Previous ({ev['previous_raw']}) are flat/neutral; wait for release reaction."
+
+            signals.append(
+                {
+                    "event": ev["event"],
+                    "time": time_str,
+                    "forecast": ev["forecast_raw"],
+                    "previous": ev["previous_raw"],
+                    "direction": direction,
+                    "signal": label,
+                    "confidence": conf,
+                    "analysis": reason,
+                }
+            )
+        else:
+            # Multiple releases at the exact same timestamp (e.g., all CPI lines at 15:30 SAST)
+            scores = [score_single_event(e) for e in group]
+            buy_votes = sum(1 for s in scores if s > 0.1)
+            sell_votes = sum(1 for s in scores if s < -0.1)
+            net_score = sum(scores)
+
+            summary_parts = [
+                f"{e['event']}: {e['forecast_raw']} (prev {e['previous_raw']})"
+                for e in group
+            ]
+            combined_forecast = " | ".join(e["forecast_raw"] for e in group[:3])
+            combined_prev = " | ".join(e["previous_raw"] for e in group[:3])
+
+            # Only give a directional signal if there is clear alignment without strong tug-of-war
+            if buy_votes > 0 and sell_votes == 0 and net_score >= 1.0:
+                direction = "BUY XAUUSD"
+                label = "OVERALL BUY XAUUSD BIAS"
+                conf = "74%"
+                reason = "Sub-readings lean softer/supportive for Gold. " + " · ".join(summary_parts)
+            elif sell_votes > 0 and buy_votes == 0 and net_score <= -1.0:
+                direction = "SELL XAUUSD"
+                label = "OVERALL SELL XAUUSD BIAS"
+                conf = "74%"
+                reason = "Sub-readings lean hotter/pressured for Gold. " + " · ".join(summary_parts)
+            else:
+                direction = "WATCH"
+                label = "MIXED SUB-READINGS — WAIT FOR DROP"
+                conf = "68%"
+                reason = (
+                    "Sub-metrics point in different directions or sit flat, so pre-news bias is mixed. "
+                    + " · ".join(summary_parts)
+                )
+
+            title = "US CPI Bundle (Core & Headline)" if any("CPI" in e["event"].upper() for e in group) else f"USD News Bundle ({len(group)} Releases)"
+            signals.append(
+                {
+                    "event": title,
+                    "time": time_str,
+                    "forecast": combined_forecast,
+                    "previous": combined_prev,
+                    "direction": direction,
+                    "signal": label,
+                    "confidence": conf,
+                    "analysis": reason,
+                }
+            )
+
+    return signals
 
 
 def main():
     events = fetch_upcoming_events()
-    signals = [generate_pre_event_signal(e) for e in events[:12]]
+    signals = build_grouped_signals(events)[:10]
     now_sast = datetime.datetime.now(SAST).strftime("%Y-%m-%d %H:%M SAST")
 
     payload = {
