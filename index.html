@@ -45,33 +45,11 @@
       backdrop-filter: blur(8px);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--buy-fg); box-shadow: 0 0 10px var(--buy-fg); }
+    .brand h1 { margin: 0; font-size: 1.15rem; }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--buy-fg);
-      box-shadow: 0 0 10px var(--buy-fg);
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: 0.2px;
-    }
-
-    .status-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    .status-group { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--muted); }
 
     .btn {
       background: var(--panel-2);
@@ -82,14 +60,9 @@
       cursor: pointer;
       font-size: 0.82rem;
     }
-
     .btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    .container {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 20px 24px 36px;
-    }
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 36px; }
 
     .hero-strip {
       display: grid;
@@ -105,52 +78,16 @@
       padding: 14px 16px;
     }
 
-    .stat-label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-    }
+    .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    .stat-value { margin-top: 6px; font-size: 1.05rem; font-weight: 600; }
 
-    .stat-value {
-      margin-top: 6px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--text);
-    }
+    .main-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
 
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 20px;
-      align-items: start;
-    }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .section-head h2 { margin: 0; font-size: 1rem; font-weight: 600; }
 
-    @media (max-width: 1024px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    .filters {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
     .filter-btn {
       background: var(--panel);
       color: var(--muted);
@@ -160,12 +97,7 @@
       font-size: 0.78rem;
       cursor: pointer;
     }
-
-    .filter-btn.active {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
+    .filter-btn.active { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: var(--accent); }
 
     .signal-card {
       background: var(--panel);
@@ -173,44 +105,20 @@
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 12px;
-      transition: border-color 0.15s ease;
     }
 
-    .signal-card:hover { border-color: #334155; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .event-title { font-size: 1rem; font-weight: 600; }
+    .event-time { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .event-title {
-      font-size: 0.98rem;
-      font-weight: 600;
-    }
-
-    .event-time {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .badge {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
+    .badge { padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
     .badge-buy { background: var(--buy-bg); color: var(--buy-fg); border: 1px solid rgba(52, 211, 153, 0.3); }
     .badge-sell { background: var(--sell-bg); color: var(--sell-fg); border: 1px solid rgba(248, 113, 113, 0.3); }
     .badge-watch { background: var(--watch-bg); color: var(--watch-fg); border: 1px solid rgba(251, 191, 36, 0.3); }
 
     .metrics {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
       margin: 12px 0;
       background: var(--panel-2);
@@ -218,16 +126,26 @@
       padding: 10px;
       font-size: 0.8rem;
     }
-
     .metric span { display: block; color: var(--muted); font-size: 0.72rem; }
     .metric strong { font-size: 0.88rem; }
 
-    .reason {
-      margin: 0;
-      font-size: 0.86rem;
-      line-height: 1.45;
-      color: #cbd5e1;
+    .reason { margin: 0 0 12px; font-size: 0.86rem; line-height: 1.45; color: #cbd5e1; }
+
+    .sub-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      background: var(--panel-2);
+      border-radius: 8px;
+      overflow: hidden;
     }
+    .sub-table th, .sub-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .sub-table th { color: var(--muted); font-weight: 600; }
+    .sub-table tr:last-child td { border-bottom: none; }
 
     .chart-box {
       background: var(--panel);
@@ -238,16 +156,9 @@
       position: sticky;
       top: 76px;
     }
+    @media (max-width: 1024px) { .chart-box { position: static; height: 460px; } }
 
-    @media (max-width: 1024px) {
-      .chart-box { position: static; height: 460px; }
-    }
-
-    .disclaimer {
-      margin-top: 18px;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .disclaimer { margin-top: 18px; font-size: 0.78rem; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -266,19 +177,19 @@
   <main class="container">
     <section class="hero-strip">
       <div class="stat-card">
-        <div class="stat-label">Featured Event</div>
+        <div class="stat-label">Next Release</div>
         <div class="stat-value" id="featured-event">Loading...</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Scheduled Time (SAST)</div>
+        <div class="stat-label">Time (SAST)</div>
         <div class="stat-value" id="featured-time">--</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Pre-Event Lean</div>
+        <div class="stat-label">Single Net Signal</div>
         <div class="stat-value" id="featured-signal">--</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Tracked USD Releases</div>
+        <div class="stat-label">Tracked Releases</div>
         <div class="stat-value" id="tracked-count">0</div>
       </div>
     </section>
@@ -286,7 +197,7 @@
     <div class="main-grid">
       <div>
         <div class="section-head">
-          <h2>Upcoming USD High-Impact Signals</h2>
+          <h2>Grouped USD News Signals</h2>
           <div class="filters">
             <button class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">All</button>
             <button class="filter-btn" data-filter="BUY XAUUSD" onclick="setFilter('BUY XAUUSD', this)">Buy XAUUSD</button>
@@ -313,7 +224,7 @@
     </div>
 
     <p class="disclaimer">
-      Pre-event signals reflect forecast-vs-previous expectations and volatility scenarios—not guaranteed future price action. Always apply risk management.
+      Combined signals weigh sub-releases at the same timestamp—when sub-metrics clash, waiting for post-release price action is safer than forcing a pre-news trade.
     </p>
   </main>
 
@@ -357,23 +268,38 @@
         return;
       }
 
-      list.innerHTML = filtered.map(s => `
-        <article class="signal-card">
-          <div class="card-top">
-            <div>
-              <div class="event-title">${s.event}</div>
-              <div class="event-time">${s.time}</div>
+      list.innerHTML = filtered.map(s => {
+        const rows = (s.breakdown || []).map(b => `
+          <tr>
+            <td>${b.metric}</td>
+            <td>${b.forecast}</td>
+            <td>${b.previous}</td>
+          </tr>
+        `).join('');
+
+        return `
+          <article class="signal-card">
+            <div class="card-top">
+              <div>
+                <div class="event-title">${s.event}</div>
+                <div class="event-time">${s.time}</div>
+              </div>
+              <span class="badge ${badgeClass(s.direction)}">${s.signal}</span>
             </div>
-            <span class="badge ${badgeClass(s.direction)}">${s.signal}</span>
-          </div>
-          <div class="metrics">
-            <div class="metric"><span>Forecast</span><strong>${s.forecast}</strong></div>
-            <div class="metric"><span>Previous</span><strong>${s.previous}</strong></div>
-            <div class="metric"><span>Confidence</span><strong>${s.confidence}</strong></div>
-          </div>
-          <p class="reason">${s.analysis}</p>
-        </article>
-      `).join('');
+            <div class="metrics">
+              <div class="metric"><span>Net Score</span><strong>${s.net_score}</strong></div>
+              <div class="metric"><span>Confidence</span><strong>${s.confidence}</strong></div>
+            </div>
+            <p class="reason">${s.analysis}</p>
+            <table class="sub-table">
+              <thead>
+                <tr><th>Sub-Metric</th><th>Forecast</th><th>Previous</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </article>
+        `;
+      }).join('');
     }
 
     async function loadSignals() {
