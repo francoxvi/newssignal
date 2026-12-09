@@ -1,0 +1,85 @@
+{
+  "last_updated": "2026-12-10 01:25 SAST",
+  "signals": [
+    {
+      "event": "Federal Funds Rate",
+      "time": "Wed 09 Dec \u00b7 21:00 SAST",
+      "forecast": "4.25%",
+      "previous": "4.00%",
+      "direction": "SELL XAUUSD",
+      "signal": "SELL XAUUSD / BUY USD",
+      "confidence": "74%",
+      "analysis": "Forecast (4.25%) sits above Previous (4.00%), pointing to sticky inflation pressure that can weigh on Gold."
+    },
+    {
+      "event": "FOMC Economic Projections",
+      "time": "Wed 09 Dec \u00b7 21:00 SAST",
+      "forecast": "\u2014",
+      "previous": "\u2014",
+      "direction": "WATCH",
+      "signal": "HIGH VOLATILITY WATCH",
+      "confidence": "62%",
+      "analysis": "Consensus numbers are pending or non-numeric; monitor key session levels before execution."
+    },
+    {
+      "event": "FOMC Statement",
+      "time": "Wed 09 Dec \u00b7 21:00 SAST",
+      "forecast": "\u2014",
+      "previous": "\u2014",
+      "direction": "WATCH",
+      "signal": "HIGH VOLATILITY WATCH",
+      "confidence": "62%",
+      "analysis": "Consensus numbers are pending or non-numeric; monitor key session levels before execution."
+    },
+    {
+      "event": "FOMC Press Conference",
+      "time": "Wed 09 Dec \u00b7 21:30 SAST",
+      "forecast": "\u2014",
+      "previous": "\u2014",
+      "direction": "WATCH",
+      "signal": "HIGH VOLATILITY WATCH",
+      "confidence": "62%",
+      "analysis": "Consensus numbers are pending or non-numeric; monitor key session levels before execution."
+    },
+    {
+      "event": "Core CPI m/m",
+      "time": "Thu 10 Dec \u00b7 15:30 SAST",
+      "forecast": "0.2%",
+      "previous": "0.3%",
+      "direction": "BUY XAUUSD",
+      "signal": "BUY XAUUSD / SELL USD",
+      "confidence": "77%",
+      "analysis": "Forecast (0.2%) sits below Previous (0.3%), pointing to softer inflation that can support Gold."
+    },
+    {
+      "event": "Core CPI y/y",
+      "time": "Thu 10 Dec \u00b7 15:30 SAST",
+      "forecast": "2.9%",
+      "previous": "2.6%",
+      "direction": "SELL XAUUSD",
+      "signal": "SELL XAUUSD / BUY USD",
+      "confidence": "74%",
+      "analysis": "Forecast (2.9%) sits above Previous (2.6%), pointing to sticky inflation pressure that can weigh on Gold."
+    },
+    {
+      "event": "CPI m/m",
+      "time": "Thu 10 Dec \u00b7 15:30 SAST",
+      "forecast": "-0.1%",
+      "previous": "0.4%",
+      "direction": "BUY XAUUSD",
+      "signal": "BUY XAUUSD / SELL USD",
+      "confidence": "77%",
+      "analysis": "Forecast (-0.1%) sits below Previous (0.4%), pointing to softer inflation that can support Gold."
+    },
+    {
+      "event": "CPI y/y",
+      "time": "Thu 10 Dec \u00b7 15:30 SAST",
+      "forecast": "3.7%",
+      "previous": "3.7%",
+      "direction": "WATCH",
+      "signal": "LIQUIDITY SWEEP / BREAKOUT",
+      "confidence": "66%",
+      "analysis": "Forecast (3.7%) matches Previous (3.7%); watch for pre-release stop hunts and wait for confirmation."
+    }
+  ]
+}
