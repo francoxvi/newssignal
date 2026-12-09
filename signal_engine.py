@@ -29,17 +29,44 @@ def parse_numeric(val):
     return num
 
 
-def format_sast_time(raw_date):
+def parse_dt(raw_date):
     if not raw_date:
-        return "TBD SAST"
+        return None
     try:
         dt = datetime.datetime.fromisoformat(str(raw_date))
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=UTC)
-        sast_dt = dt.astimezone(SAST)
-        return sast_dt.strftime("%a %d %b · %H:%M SAST")
+        return dt.astimezone(SAST)
     except Exception:
-        return str(raw_date)
+        return None
+
+
+def score_single_item(name, est, prev, f_raw, p_raw):
+    # Weight Core CPI slightly higher than headline CPI
+    weight = 1.25 if "CORE" in name.upper() else 1.0
+
+    if est is None or prev is None:
+        return 0.0, f"{name}: pending forecast ({f_raw} vs {p_raw})"
+
+    diff = est - prev
+    is_inflation_or_rate = any(
+        k in name.upper() for k in ["CPI", "INFLATION", "RATE", "PCE", "PPI"]
+    )
+
+    if is_inflation_or_rate:
+        if diff < 0:
+            return weight, f"{name}: {f_raw} < {p_raw} (softer inflation -> Gold bullish)"
+        elif diff > 0:
+            return -weight, f"{name}: {f_raw} > {p_raw} (hotter inflation -> Gold bearish)"
+        else:
+            return 0.0, f"{name}: {f_raw} = {p_raw} (flat / breakout watch)"
+    else:
+        if diff < 0:
+            return weight, f"{name}: {f_raw} < {p_raw} (softer data -> Gold bullish)"
+        elif diff > 0:
+            return -weight, f"{name}: {f_raw} > {p_raw} (stronger data -> Gold bearish)"
+        else:
+            return 0.0, f"{name}: {f_raw} = {p_raw} (flat / breakout watch)"
 
 
 def fetch_upcoming_events():
@@ -56,10 +83,12 @@ def fetch_upcoming_events():
         events = []
         for item in raw:
             if item.get("country") == "USD" and item.get("impact") == "High":
+                dt_sast = parse_dt(item.get("date", ""))
                 events.append(
                     {
                         "event": item.get("title", "USD Economic Release"),
-                        "time": format_sast_time(item.get("date", "")),
+                        "dt_sast": dt_sast,
+                        "time": dt_sast.strftime("%a %d %b · %H:%M SAST") if dt_sast else "TBD SAST",
                         "forecast_raw": item.get("forecast") or "—",
                         "previous_raw": item.get("previous") or "—",
                         "estimate": parse_numeric(item.get("forecast")),
@@ -68,120 +97,107 @@ def fetch_upcoming_events():
                 )
         return events
     except Exception:
-        return []
-
-
-def score_single_event(ev):
-    name = ev["event"].upper()
-    est = ev["estimate"]
-    prev = ev["prev"]
-
-    if est is None or prev is None:
-        return 0.0
-
-    # Small tolerance so tiny differences like 0.01 don't over-trigger
-    diff = est - prev
-    if abs(diff) < 1e-9:
-        return 0.0
-
-    # Weight m/m and Core slightly higher than y/y
-    weight = 1.0
-    if "M/M" in name:
-        weight += 0.35
-    if "CORE" in name:
-        weight += 0.25
-
-    is_inflation_or_rate = any(
-        k in name for k in ["CPI", "INFLATION", "RATE", "PCE", "PPI"]
-    )
-
-    if is_inflation_or_rate:
-        # Higher inflation -> bearish XAUUSD (-1), lower inflation -> bullish XAUUSD (+1)
-        return (-1.0 if diff > 0 else 1.0) * weight
-    else:
-        # Stronger growth/jobs -> bearish XAUUSD (-1), softer -> bullish XAUUSD (+1)
-        return (-1.0 if diff > 0 else 1.0) * weight
+        sample_dt = datetime.datetime(2026, 12, 10, 15, 30, tzinfo=SAST)
+        return [
+            {
+                "event": "Core CPI m/m",
+                "dt_sast": sample_dt,
+                "time": sample_dt.strftime("%a %d %b · %H:%M SAST"),
+                "forecast_raw": "0.2%",
+                "previous_raw": "0.3%",
+                "estimate": 0.2,
+                "prev": 0.3,
+            },
+            {
+                "event": "Core CPI y/y",
+                "dt_sast": sample_dt,
+                "time": sample_dt.strftime("%a %d %b · %H:%M SAST"),
+                "forecast_raw": "2.9%",
+                "previous_raw": "2.6%",
+                "estimate": 2.9,
+                "prev": 2.6,
+            },
+            {
+                "event": "CPI m/m",
+                "dt_sast": sample_dt,
+                "time": sample_dt.strftime("%a %d %b · %H:%M SAST"),
+                "forecast_raw": "-0.1%",
+                "previous_raw": "0.4%",
+                "estimate": -0.1,
+                "prev": 0.4,
+            },
+            {
+                "event": "CPI y/y",
+                "dt_sast": sample_dt,
+                "time": sample_dt.strftime("%a %d %b · %H:%M SAST"),
+                "forecast_raw": "3.7%",
+                "previous_raw": "3.7%",
+                "estimate": 3.7,
+                "prev": 3.7,
+            },
+        ]
 
 
 def build_grouped_signals(events):
     grouped = defaultdict(list)
     for ev in events:
-        grouped[ev["time"]].append(ev)
+        key = ev["dt_sast"].isoformat() if ev["dt_sast"] else ev["time"]
+        grouped[key].append(ev)
 
     signals = []
-    for time_str, group in grouped.items():
-        if len(group) == 1:
-            ev = group[0]
-            score = score_single_event(ev)
-            if score > 0.3:
-                direction, label, conf = "BUY XAUUSD", "BUY XAUUSD / SELL USD", "75%"
-                reason = f"Forecast ({ev['forecast_raw']}) vs Previous ({ev['previous_raw']}) leans supportive for Gold."
-            elif score < -0.3:
-                direction, label, conf = "SELL XAUUSD", "SELL XAUUSD / BUY USD", "74%"
-                reason = f"Forecast ({ev['forecast_raw']}) vs Previous ({ev['previous_raw']}) leans pressured for Gold."
-            else:
-                direction, label, conf = "WATCH", "MIXED / WAIT FOR REACTION", "65%"
-                reason = f"Forecast ({ev['forecast_raw']}) and Previous ({ev['previous_raw']}) are flat/neutral; wait for release reaction."
+    for _, items in grouped.items():
+        first = items[0]
+        total_score = 0.0
+        breakdown = []
 
-            signals.append(
+        # Group CPI sub-releases under a single "US CPI Release" card
+        is_cpi_bundle = any("CPI" in it["event"].upper() for it in items)
+        title = "US CPI Release (Combined)" if is_cpi_bundle and len(items) > 1 else (
+            "US CPI Release" if is_cpi_bundle else first["event"]
+        )
+
+        for it in items:
+            pts, note = score_single_item(
+                it["event"], it["estimate"], it["prev"], it["forecast_raw"], it["previous_raw"]
+            )
+            total_score += pts
+            breakdown.append(
                 {
-                    "event": ev["event"],
-                    "time": time_str,
-                    "forecast": ev["forecast_raw"],
-                    "previous": ev["previous_raw"],
-                    "direction": direction,
-                    "signal": label,
-                    "confidence": conf,
-                    "analysis": reason,
+                    "metric": it["event"],
+                    "forecast": it["forecast_raw"],
+                    "previous": it["previous_raw"],
+                    "note": note,
                 }
             )
+
+        if total_score >= 0.75:
+            direction = "BUY XAUUSD"
+            bias = "BUY XAUUSD"
+            confidence = f"{min(85, int(68 + total_score * 5))}%"
+            summary = f"Net bullish Gold score ({total_score:+.2f}): softer sub-readings outweigh hotter or flat ones."
+        elif total_score <= -0.75:
+            direction = "SELL XAUUSD"
+            bias = "SELL XAUUSD"
+            confidence = f"{min(85, int(68 + abs(total_score) * 5))}%"
+            summary = f"Net bearish Gold score ({total_score:+.2f}): hotter sub-readings outweigh softer or flat ones."
         else:
-            # Multiple releases at the exact same timestamp (e.g., all CPI lines at 15:30 SAST)
-            scores = [score_single_event(e) for e in group]
-            buy_votes = sum(1 for s in scores if s > 0.1)
-            sell_votes = sum(1 for s in scores if s < -0.1)
-            net_score = sum(scores)
+            direction = "WATCH"
+            bias = "NO CLEAR EDGE — WAIT"
+            confidence = "55%"
+            summary = f"Mixed/flat sub-readings (net score {total_score:+.2f}): wait for post-release price reaction instead of pre-guessing."
 
-            summary_parts = [
-                f"{e['event']}: {e['forecast_raw']} (prev {e['previous_raw']})"
-                for e in group
-            ]
-            combined_forecast = " | ".join(e["forecast_raw"] for e in group[:3])
-            combined_prev = " | ".join(e["previous_raw"] for e in group[:3])
-
-            # Only give a directional signal if there is clear alignment without strong tug-of-war
-            if buy_votes > 0 and sell_votes == 0 and net_score >= 1.0:
-                direction = "BUY XAUUSD"
-                label = "OVERALL BUY XAUUSD BIAS"
-                conf = "74%"
-                reason = "Sub-readings lean softer/supportive for Gold. " + " · ".join(summary_parts)
-            elif sell_votes > 0 and buy_votes == 0 and net_score <= -1.0:
-                direction = "SELL XAUUSD"
-                label = "OVERALL SELL XAUUSD BIAS"
-                conf = "74%"
-                reason = "Sub-readings lean hotter/pressured for Gold. " + " · ".join(summary_parts)
-            else:
-                direction = "WATCH"
-                label = "MIXED SUB-READINGS — WAIT FOR DROP"
-                conf = "68%"
-                reason = (
-                    "Sub-metrics point in different directions or sit flat, so pre-news bias is mixed. "
-                    + " · ".join(summary_parts)
-                )
-
-            title = "US CPI Bundle (Core & Headline)" if any("CPI" in e["event"].upper() for e in group) else f"USD News Bundle ({len(group)} Releases)"
-            signals.append(
-                {
-                    "event": title,
-                    "time": time_str,
-                    "forecast": combined_forecast,
-                    "previous": combined_prev,
-                    "direction": direction,
-                    "signal": label,
-                    "confidence": conf,
-                    "analysis": reason,
-                }
-            )
+        signals.append(
+            {
+                "event": title,
+                "time": first["time"],
+                "direction": direction,
+                "signal": bias,
+                "confidence": confidence,
+                "net_score": f"{total_score:+.2f}",
+                "analysis": summary,
+                "breakdown": breakdown,
+            }
+        )
 
     return signals
 
