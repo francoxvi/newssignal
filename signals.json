@@ -1,35 +1,15 @@
 {
-  "last_updated": "2026-12-10 01:25 SAST",
+  "last_updated": "2026-12-10 01:39 SAST",
   "signals": [
     {
-      "event": "Federal Funds Rate",
+      "event": "USD News Bundle (3 Releases)",
       "time": "Wed 09 Dec \u00b7 21:00 SAST",
-      "forecast": "4.25%",
-      "previous": "4.00%",
+      "forecast": "4.25% | \u2014 | \u2014",
+      "previous": "4.00% | \u2014 | \u2014",
       "direction": "SELL XAUUSD",
-      "signal": "SELL XAUUSD / BUY USD",
+      "signal": "OVERALL SELL XAUUSD BIAS",
       "confidence": "74%",
-      "analysis": "Forecast (4.25%) sits above Previous (4.00%), pointing to sticky inflation pressure that can weigh on Gold."
-    },
-    {
-      "event": "FOMC Economic Projections",
-      "time": "Wed 09 Dec \u00b7 21:00 SAST",
-      "forecast": "\u2014",
-      "previous": "\u2014",
-      "direction": "WATCH",
-      "signal": "HIGH VOLATILITY WATCH",
-      "confidence": "62%",
-      "analysis": "Consensus numbers are pending or non-numeric; monitor key session levels before execution."
-    },
-    {
-      "event": "FOMC Statement",
-      "time": "Wed 09 Dec \u00b7 21:00 SAST",
-      "forecast": "\u2014",
-      "previous": "\u2014",
-      "direction": "WATCH",
-      "signal": "HIGH VOLATILITY WATCH",
-      "confidence": "62%",
-      "analysis": "Consensus numbers are pending or non-numeric; monitor key session levels before execution."
+      "analysis": "Sub-readings lean hotter/pressured for Gold. Federal Funds Rate: 4.25% (prev 4.00%) \u00b7 FOMC Economic Projections: \u2014 (prev \u2014) \u00b7 FOMC Statement: \u2014 (prev \u2014)"
     },
     {
       "event": "FOMC Press Conference",
@@ -37,49 +17,19 @@
       "forecast": "\u2014",
       "previous": "\u2014",
       "direction": "WATCH",
-      "signal": "HIGH VOLATILITY WATCH",
-      "confidence": "62%",
-      "analysis": "Consensus numbers are pending or non-numeric; monitor key session levels before execution."
+      "signal": "MIXED / WAIT FOR REACTION",
+      "confidence": "65%",
+      "analysis": "Forecast (\u2014) and Previous (\u2014) are flat/neutral; wait for release reaction."
     },
     {
-      "event": "Core CPI m/m",
+      "event": "US CPI Bundle (Core & Headline)",
       "time": "Thu 10 Dec \u00b7 15:30 SAST",
-      "forecast": "0.2%",
-      "previous": "0.3%",
-      "direction": "BUY XAUUSD",
-      "signal": "BUY XAUUSD / SELL USD",
-      "confidence": "77%",
-      "analysis": "Forecast (0.2%) sits below Previous (0.3%), pointing to softer inflation that can support Gold."
-    },
-    {
-      "event": "Core CPI y/y",
-      "time": "Thu 10 Dec \u00b7 15:30 SAST",
-      "forecast": "2.9%",
-      "previous": "2.6%",
-      "direction": "SELL XAUUSD",
-      "signal": "SELL XAUUSD / BUY USD",
-      "confidence": "74%",
-      "analysis": "Forecast (2.9%) sits above Previous (2.6%), pointing to sticky inflation pressure that can weigh on Gold."
-    },
-    {
-      "event": "CPI m/m",
-      "time": "Thu 10 Dec \u00b7 15:30 SAST",
-      "forecast": "-0.1%",
-      "previous": "0.4%",
-      "direction": "BUY XAUUSD",
-      "signal": "BUY XAUUSD / SELL USD",
-      "confidence": "77%",
-      "analysis": "Forecast (-0.1%) sits below Previous (0.4%), pointing to softer inflation that can support Gold."
-    },
-    {
-      "event": "CPI y/y",
-      "time": "Thu 10 Dec \u00b7 15:30 SAST",
-      "forecast": "3.7%",
-      "previous": "3.7%",
+      "forecast": "0.2% | 2.9% | -0.1%",
+      "previous": "0.3% | 2.6% | 0.4%",
       "direction": "WATCH",
-      "signal": "LIQUIDITY SWEEP / BREAKOUT",
-      "confidence": "66%",
-      "analysis": "Forecast (3.7%) matches Previous (3.7%); watch for pre-release stop hunts and wait for confirmation."
+      "signal": "MIXED SUB-READINGS \u2014 WAIT FOR DROP",
+      "confidence": "68%",
+      "analysis": "Sub-metrics point in different directions or sit flat, so pre-news bias is mixed. Core CPI m/m: 0.2% (prev 0.3%) \u00b7 Core CPI y/y: 2.9% (prev 2.6%) \u00b7 CPI m/m: -0.1% (prev 0.4%) \u00b7 CPI y/y: 3.7% (prev 3.7%)"
     }
   ]
 }
