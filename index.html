@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XAUUSD Pre-News Signal Desk</title>
+  <style>
+    :root {
+      --bg: #070a10;
+      --panel: #0e1420;
+      --panel-2: #141c2c;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --buy-bg: rgba(16, 185, 129, 0.14);
+      --buy-fg: #34d399;
+      --sell-bg: rgba(239, 68, 68, 0.14);
+      --sell-fg: #f87171;
+      --watch-bg: rgba(245, 158, 11, 0.14);
+      --watch-fg: #fbbf24;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 40%), var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 24px;
+      background: rgba(14, 20, 32, 0.9);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--buy-fg); box-shadow: 0 0 10px var(--buy-fg); }
+    .brand h1 { margin: 0; font-size: 1.15rem; }
+
+    .status-group { display: flex; align-items: center; gap: 12px; font-size: 0.85rem; color: var(--muted); }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 36px; }
+
+    .hero-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); }
+    .stat-value { margin-top: 6px; font-size: 1.05rem; font-weight: 600; }
+
+    .main-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 1024px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 14px; }
+    .section-head h2 { margin: 0; font-size: 1rem; font-weight: 600; }
+
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: rgba(56, 189, 248, 0.15); color: var(--accent); border-color: var(--accent); }
+
+    .signal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .signal-card.completed { opacity: 0.72; }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .event-title { font-size: 1rem; font-weight: 600; }
+    .event-time { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .countdown-pill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+    .countdown-pill.done {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--muted);
+    }
+
+    .badge { padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .badge-buy { background: var(--buy-bg); color: var(--buy-fg); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .badge-sell { background: var(--sell-bg); color: var(--sell-fg); border: 1px solid rgba(248, 113, 113, 0.3); }
+    .badge-watch { background: var(--watch-bg); color: var(--watch-fg); border: 1px solid rgba(251, 191, 36, 0.3); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.8rem;
+    }
+    .metric span { display: block; color: var(--muted); font-size: 0.72rem; }
+    .metric strong { font-size: 0.88rem; }
+
+    .reason { margin: 0 0 12px; font-size: 0.86rem; line-height: 1.45; color: #cbd5e1; }
+
+    .sub-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      background: var(--panel-2);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .sub-table th, .sub-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .sub-table th { color: var(--muted); font-weight: 600; }
+    .sub-table tr:last-child td { border-bottom: none; }
+
+    .chart-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      height: 580px;
+      position: sticky;
+      top: 76px;
+    }
+    @media (max-width: 1024px) { .chart-box { position: static; height: 460px; } }
+
+    .disclaimer { margin-top: 18px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>XAUUSD Pre-News Signal Desk</h1>
+    </div>
+    <div class="status-group">
+      <span id="sast-clock">--:--:-- SAST</span>
+      <span id="last-updated">Syncing...</span>
+      <button class="btn" onclick="loadSignals()">Refresh</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-strip">
+      <div class="stat-card">
+        <div class="stat-label">Next Upcoming Release</div>
+        <div class="stat-value" id="featured-event">Loading...</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Countdown / Time (SAST)</div>
+        <div class="stat-value" id="featured-time">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Single Net Signal</div>
+        <div class="stat-value" id="featured-signal">--</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Upcoming Releases</div>
+        <div class="stat-value" id="tracked-count">0</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <div>
+        <div class="section-head">
+          <h2>Upcoming USD High-Impact Signals</h2>
+          <div class="filters">
+            <button class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">All</button>
+            <button class="filter-btn" data-filter="BUY XAUUSD" onclick="setFilter('BUY XAUUSD', this)">Buy XAUUSD</button>
+            <button class="filter-btn" data-filter="SELL XAUUSD" onclick="setFilter('SELL XAUUSD', this)">Sell XAUUSD</button>
+            <button class="filter-btn" data-filter="WATCH" onclick="setFilter('WATCH', this)">Watch</button>
+          </div>
+        </div>
+        <div id="upcoming-list"></div>
+
+        <div class="section-head" style="margin-top: 24px;">
+          <h2>Completed Releases (Auto-Archived)</h2>
+        </div>
+        <div id="completed-list"></div>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <h2>XAUUSD 1H Live Chart</h2>
+        </div>
+        <div class="chart-box">
+          <iframe
+            src="https://s.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=60&theme=dark&style=1&timezone=Africa%2FJohannesburg"
+            width="100%"
+            height="100%"
+            frameborder="0"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+
+    <p class="disclaimer">
+      Events automatically move to Completed Releases 30 minutes after their scheduled SAST timestamp and advance to the next upcoming release.
+    </p>
+  </main>
+
+  <script>
+    let allSignals = [];
+    let currentFilter = 'ALL';
+
+    function formatCountdown(isoTime) {
+      if (!isoTime) return { label: 'Scheduled', isPast: false };
+      const eventMs = new Date(isoTime).getTime();
+      const diffMs = eventMs - Date.now();
+      const graceMs = 30 * 60 * 1000; // Keep active for 30 mins after release
+
+      if (diffMs < -graceMs) {
+        return { label: 'Completed', isPast: true };
+      }
+      if (diffMs <= 0) {
+        return { label: 'LIVE / JUST RELEASED', isPast: false };
+      }
+
+      const totalMins = Math.floor(diffMs / 60000);
+      const days = Math.floor(totalMins / 1440);
+      const hours = Math.floor((totalMins % 1440) / 60);
+      const mins = totalMins % 60;
+
+      if (days > 0) return { label: `In ${days}d ${hours}h`, isPast: false };
+      if (hours > 0) return { label: `In ${hours}h ${mins}m`, isPast: false };
+      return { label: `In ${mins}m`, isPast: false };
+    }
+
+    function tickClock() {
+      const now = new Date();
+      const formatter = new Intl.DateTimeFormat('en-ZA', {
+        timeZone: 'Africa/Johannesburg',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
+      document.getElementById('sast-clock').textContent = formatter.format(now) + ' SAST';
+    }
+
+    function badgeClass(dir) {
+      if (dir === 'BUY XAUUSD') return 'badge-buy';
+      if (dir === 'SELL XAUUSD') return 'badge-sell';
+      return 'badge-watch';
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSignals();
+    }
+
+    function buildCard(s, status) {
+      const rows = (s.breakdown || []).map(b => `
+        <tr>
+          <td>${b.metric}</td>
+          <td>${b.actual && b.actual !== '—' ? b.actual : 'Pending'}</td>
+          <td>${b.forecast}</td>
+          <td>${b.previous}</td>
+        </tr>
+      `).join('');
+
+      return `
+        <article class="signal-card ${status.isPast ? 'completed' : ''}">
+          <div class="card-top">
+            <div>
+              <div class="event-title">${s.event}</div>
+              <div class="event-time">
+                ${s.time}
+                <span class="countdown-pill ${status.isPast ? 'done' : ''}">${status.label}</span>
+              </div>
+            </div>
+            <span class="badge ${badgeClass(s.direction)}">${s.signal}</span>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span>Net Score</span><strong>${s.net_score}</strong></div>
+            <div class="metric"><span>Confidence</span><strong>${s.confidence}</strong></div>
+          </div>
+          <p class="reason">${s.analysis}</p>
+          <table class="sub-table">
+            <thead>
+              <tr><th>Sub-Metric</th><th>Actual</th><th>Forecast</th><th>Previous</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </article>
+      `;
+    }
+
+    function renderSignals() {
+      const upcomingEl = document.getElementById('upcoming-list');
+      const completedEl = document.getElementById('completed-list');
+
+      const withStatus = allSignals.map(s => ({ ...s, _status: formatCountdown(s.iso_time) }));
+      const upcoming = withStatus.filter(s => !s._status.isPast);
+      const completed = withStatus.filter(s => s._status.isPast).reverse();
+
+      document.getElementById('tracked-count').textContent = upcoming.length;
+
+      if (upcoming.length > 0) {
+        const next = upcoming[0];
+        document.getElementById('featured-event').textContent = next.event;
+        document.getElementById('featured-time').textContent = `${next.time} (${next._status.label})`;
+        document.getElementById('featured-signal').textContent = next.signal;
+      } else {
+        document.getElementById('featured-event').textContent = 'No More Releases This Week';
+        document.getElementById('featured-time').textContent = 'Waiting for next week feed';
+        document.getElementById('featured-signal').textContent = 'STANDBY';
+      }
+
+      const filteredUpcoming = currentFilter === 'ALL'
+        ? upcoming
+        : upcoming.filter(item => item.direction === currentFilter);
+
+      upcomingEl.innerHTML = filteredUpcoming.length
+        ? filteredUpcoming.map(s => buildCard(s, s._status)).join('')
+        : '<div class="signal-card"><p class="reason">No upcoming releases match this filter.</p></div>';
+
+      completedEl.innerHTML = completed.length
+        ? completed.map(s => buildCard(s, s._status)).join('')
+        : '<div class="signal-card"><p class="reason">No completed releases archived yet.</p></div>';
+    }
+
+    async function loadSignals() {
+      try {
+        const res = await fetch('signals.json?t=' + Date.now());
+        const data = await res.json();
+        allSignals = data.signals || [];
+        document.getElementById('last-updated').textContent = 'Feed synced: ' + (data.last_updated || '--');
+        renderSignals();
+      } catch (err) {
+        document.getElementById('upcoming-list').innerHTML =
+          '<div class="signal-card"><p class="reason">Run the GitHub Action once to generate signals.json.</p></div>';
+      }
+    }
+
+    tickClock();
+    setInterval(() => {
+      tickClock();
+      if (allSignals.length) renderSignals();
+    }, 1000);
+    loadSignals();
+  </script>
+</body>
+</html>
