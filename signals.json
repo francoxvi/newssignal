@@ -1,97 +1,17 @@
 {
-  "last_updated": "2026-12-11 14:42 SAST",
+  "generated_at_utc": "2026-12-11 13:01 UTC",
+  "symbol": "XAUUSD",
   "signals": [
     {
-      "event": "Federal Funds Rate",
-      "iso_time": "2026-12-09T21:00:00+02:00",
-      "time": "Wed 09 Dec \u00b7 21:00 SAST",
-      "direction": "SELL XAUUSD",
-      "signal": "SELL XAUUSD",
-      "confidence": "73%",
-      "net_score": "-1.00",
-      "analysis": "Net bearish Gold score (-1.00): hotter sub-readings outweigh softer or flat ones.",
-      "breakdown": [
-        {
-          "metric": "Federal Funds Rate",
-          "actual": "\u2014",
-          "forecast": "4.25%",
-          "previous": "4.00%",
-          "note": "Federal Funds Rate: 4.25% > 4.00% (hotter inflation -> Gold bearish)"
-        },
-        {
-          "metric": "FOMC Economic Projections",
-          "actual": "\u2014",
-          "forecast": "\u2014",
-          "previous": "\u2014",
-          "note": "FOMC Economic Projections: pending forecast (\u2014 vs \u2014)"
-        },
-        {
-          "metric": "FOMC Statement",
-          "actual": "\u2014",
-          "forecast": "\u2014",
-          "previous": "\u2014",
-          "note": "FOMC Statement: pending forecast (\u2014 vs \u2014)"
-        }
-      ]
-    },
-    {
-      "event": "FOMC Press Conference",
-      "iso_time": "2026-12-09T21:30:00+02:00",
-      "time": "Wed 09 Dec \u00b7 21:30 SAST",
-      "direction": "WATCH",
-      "signal": "NO CLEAR EDGE \u2014 WAIT",
-      "confidence": "55%",
-      "net_score": "+0.00",
-      "analysis": "Mixed/flat sub-readings (net score +0.00): wait for post-release price reaction instead of pre-guessing.",
-      "breakdown": [
-        {
-          "metric": "FOMC Press Conference",
-          "actual": "\u2014",
-          "forecast": "\u2014",
-          "previous": "\u2014",
-          "note": "FOMC Press Conference: pending forecast (\u2014 vs \u2014)"
-        }
-      ]
-    },
-    {
-      "event": "US CPI Release (Combined)",
-      "iso_time": "2026-12-10T15:30:00+02:00",
-      "time": "Thu 10 Dec \u00b7 15:30 SAST",
-      "direction": "BUY XAUUSD",
-      "signal": "BUY XAUUSD",
-      "confidence": "73%",
-      "net_score": "+1.00",
-      "analysis": "Net bullish Gold score (+1.00): softer sub-readings outweigh hotter or flat ones.",
-      "breakdown": [
-        {
-          "metric": "Core CPI m/m",
-          "actual": "\u2014",
-          "forecast": "0.2%",
-          "previous": "0.3%",
-          "note": "Core CPI m/m: 0.2% < 0.3% (softer inflation -> Gold bullish)"
-        },
-        {
-          "metric": "Core CPI y/y",
-          "actual": "\u2014",
-          "forecast": "2.9%",
-          "previous": "2.6%",
-          "note": "Core CPI y/y: 2.9% > 2.6% (hotter inflation -> Gold bearish)"
-        },
-        {
-          "metric": "CPI m/m",
-          "actual": "\u2014",
-          "forecast": "-0.1%",
-          "previous": "0.4%",
-          "note": "CPI m/m: -0.1% < 0.4% (softer inflation -> Gold bullish)"
-        },
-        {
-          "metric": "CPI y/y",
-          "actual": "\u2014",
-          "forecast": "3.7%",
-          "previous": "3.7%",
-          "note": "CPI y/y: 3.7% = 3.7% (flat / breakout watch)"
-        }
-      ]
+      "event": "FOMC Member Waller Speaks",
+      "impact": "MEDIUM",
+      "symbol": "XAUUSD",
+      "timestamp_utc": "2026-12-11T19:00:00+00:00",
+      "forecast": "\u2014",
+      "previous": "\u2014",
+      "action": "SELL",
+      "confidence": 58,
+      "rationale": "No numeric forecast posted yet; hawkish rate/inflation risk leans bearish XAUUSD."
     }
   ]
 }
