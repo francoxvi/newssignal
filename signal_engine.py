@@ -42,9 +42,7 @@ def parse_dt(raw_date):
 
 
 def score_single_item(name, est, prev, f_raw, p_raw):
-    # Weight Core CPI slightly higher than headline CPI
     weight = 1.25 if "CORE" in name.upper() else 1.0
-
     if est is None or prev is None:
         return 0.0, f"{name}: pending forecast ({f_raw} vs {p_raw})"
 
@@ -58,90 +56,71 @@ def score_single_item(name, est, prev, f_raw, p_raw):
             return weight, f"{name}: {f_raw} < {p_raw} (softer inflation -> Gold bullish)"
         elif diff > 0:
             return -weight, f"{name}: {f_raw} > {p_raw} (hotter inflation -> Gold bearish)"
-        else:
-            return 0.0, f"{name}: {f_raw} = {p_raw} (flat / breakout watch)"
+        return 0.0, f"{name}: {f_raw} = {p_raw} (flat / breakout watch)"
     else:
         if diff < 0:
             return weight, f"{name}: {f_raw} < {p_raw} (softer data -> Gold bullish)"
         elif diff > 0:
             return -weight, f"{name}: {f_raw} > {p_raw} (stronger data -> Gold bearish)"
-        else:
-            return 0.0, f"{name}: {f_raw} = {p_raw} (flat / breakout watch)"
+        return 0.0, f"{name}: {f_raw} = {p_raw} (flat / breakout watch)"
 
 
-def fetch_upcoming_events():
-    url = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+def fetch_feed(url):
     req = urllib.request.Request(
         url,
         headers={
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
         },
     )
-    try:
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            raw = json.loads(resp.read().decode("utf-8"))
-        events = []
-        for item in raw:
-            if item.get("country") == "USD" and item.get("impact") == "High":
-                dt_sast = parse_dt(item.get("date", ""))
-                events.append(
-                    {
-                        "event": item.get("title", "USD Economic Release"),
-                        "dt_sast": dt_sast,
-                        "time": dt_sast.strftime("%a %d %b · %H:%M SAST") if dt_sast else "TBD SAST",
-                        "forecast_raw": item.get("forecast") or "—",
-                        "previous_raw": item.get("previous") or "—",
-                        "estimate": parse_numeric(item.get("forecast")),
-                        "prev": parse_numeric(item.get("previous")),
-                    }
-                )
-        return events
-    except Exception:
-        sample_dt = datetime.datetime(2026, 12, 10, 15, 30, tzinfo=SAST)
-        return [
-            {
-                "event": "Core CPI m/m",
-                "dt_sast": sample_dt,
-                "time": sample_dt.strftime("%a %d %b · %H:%M SAST"),
-                "forecast_raw": "0.2%",
-                "previous_raw": "0.3%",
-                "estimate": 0.2,
-                "prev": 0.3,
-            },
-            {
-                "event": "Core CPI y/y",
-                "dt_sast": sample_dt,
-                "time": sample_dt.strftime("%a %d %b · %H:%M SAST"),
-                "forecast_raw": "2.9%",
-                "previous_raw": "2.6%",
-                "estimate": 2.9,
-                "prev": 2.6,
-            },
-            {
-                "event": "CPI m/m",
-                "dt_sast": sample_dt,
-                "time": sample_dt.strftime("%a %d %b · %H:%M SAST"),
-                "forecast_raw": "-0.1%",
-                "previous_raw": "0.4%",
-                "estimate": -0.1,
-                "prev": 0.4,
-            },
-            {
-                "event": "CPI y/y",
-                "dt_sast": sample_dt,
-                "time": sample_dt.strftime("%a %d %b · %H:%M SAST"),
-                "forecast_raw": "3.7%",
-                "previous_raw": "3.7%",
-                "estimate": 3.7,
-                "prev": 3.7,
-            },
-        ]
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_upcoming_events():
+    urls = [
+        "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+        "https://nfs.faireconomy.media/ff_calendar_nextweek.json",
+    ]
+    raw_items = []
+    for url in urls:
+        try:
+            raw_items.extend(fetch_feed(url))
+        except Exception:
+            continue
+
+    events = []
+    seen = set()
+    for item in raw_items:
+        if item.get("country") == "USD" and item.get("impact") == "High":
+            dt_sast = parse_dt(item.get("date", ""))
+            title = item.get("title", "USD Economic Release")
+            dedup_key = (title, dt_sast.isoformat() if dt_sast else "")
+            if dedup_key in seen:
+                continue
+            seen.add(dedup_key)
+
+            events.append(
+                {
+                    "event": title,
+                    "dt_sast": dt_sast,
+                    "iso_time": dt_sast.isoformat() if dt_sast else "",
+                    "time": dt_sast.strftime("%a %d %b · %H:%M SAST") if dt_sast else "TBD SAST",
+                    "forecast_raw": item.get("forecast") or "—",
+                    "previous_raw": item.get("previous") or "—",
+                    "actual_raw": item.get("actual") or "—",
+                    "estimate": parse_numeric(item.get("forecast")),
+                    "prev": parse_numeric(item.get("previous")),
+                }
+            )
+
+    events.sort(key=lambda x: x["dt_sast"] or datetime.datetime.max.replace(tzinfo=SAST))
+    return events
 
 
 def build_grouped_signals(events):
     grouped = defaultdict(list)
     for ev in events:
-        key = ev["dt_sast"].isoformat() if ev["dt_sast"] else ev["time"]
+        key = ev["iso_time"] if ev["iso_time"] else ev["time"]
         grouped[key].append(ev)
 
     signals = []
@@ -150,10 +129,11 @@ def build_grouped_signals(events):
         total_score = 0.0
         breakdown = []
 
-        # Group CPI sub-releases under a single "US CPI Release" card
         is_cpi_bundle = any("CPI" in it["event"].upper() for it in items)
-        title = "US CPI Release (Combined)" if is_cpi_bundle and len(items) > 1 else (
-            "US CPI Release" if is_cpi_bundle else first["event"]
+        title = (
+            "US CPI Release (Combined)"
+            if is_cpi_bundle and len(items) > 1
+            else ("US CPI Release" if is_cpi_bundle else first["event"])
         )
 
         for it in items:
@@ -164,6 +144,7 @@ def build_grouped_signals(events):
             breakdown.append(
                 {
                     "metric": it["event"],
+                    "actual": it["actual_raw"],
                     "forecast": it["forecast_raw"],
                     "previous": it["previous_raw"],
                     "note": note,
@@ -189,6 +170,7 @@ def build_grouped_signals(events):
         signals.append(
             {
                 "event": title,
+                "iso_time": first["iso_time"],
                 "time": first["time"],
                 "direction": direction,
                 "signal": bias,
@@ -204,7 +186,7 @@ def build_grouped_signals(events):
 
 def main():
     events = fetch_upcoming_events()
-    signals = build_grouped_signals(events)[:10]
+    signals = build_grouped_signals(events)[:15]
     now_sast = datetime.datetime.now(SAST).strftime("%Y-%m-%d %H:%M SAST")
 
     payload = {
