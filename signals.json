@@ -1,5 +1,83 @@
 {
-  "generated_at_utc": "2026-12-13 03:31 UTC",
+  "generated_at_utc": "2026-12-13 05:52 UTC",
   "symbol": "XAUUSD",
-  "signals": []
+  "signals": [
+    {
+      "event": "Core PPI m/m",
+      "impact": "HIGH",
+      "symbol": "XAUUSD",
+      "timestamp_utc": "2026-12-15T13:30:00+00:00",
+      "forecast": "0.2%",
+      "previous": "0.3%",
+      "action": "BUY",
+      "confidence": 78,
+      "rationale": "Forecast (0.2%) < previous (0.3%), pointing to easing price pressure and supportive conditions for XAUUSD."
+    },
+    {
+      "event": "PPI m/m",
+      "impact": "HIGH",
+      "symbol": "XAUUSD",
+      "timestamp_utc": "2026-12-15T13:30:00+00:00",
+      "forecast": "-0.2%",
+      "previous": "0.3%",
+      "action": "BUY",
+      "confidence": 78,
+      "rationale": "Forecast (-0.2%) < previous (0.3%), pointing to easing price pressure and supportive conditions for XAUUSD."
+    },
+    {
+      "event": "Core Retail Sales m/m",
+      "impact": "HIGH",
+      "symbol": "XAUUSD",
+      "timestamp_utc": "2026-12-16T13:30:00+00:00",
+      "forecast": "-0.1%",
+      "previous": "0.6%",
+      "action": "BUY",
+      "confidence": 72,
+      "rationale": "Softer forecast (-0.1% vs 0.6%) suggests USD softness ahead of the release, favoring XAUUSD upside."
+    },
+    {
+      "event": "Retail Sales m/m",
+      "impact": "HIGH",
+      "symbol": "XAUUSD",
+      "timestamp_utc": "2026-12-16T13:30:00+00:00",
+      "forecast": "0.0%",
+      "previous": "0.2%",
+      "action": "BUY",
+      "confidence": 72,
+      "rationale": "Softer forecast (0.0% vs 0.2%) suggests USD softness ahead of the release, favoring XAUUSD upside."
+    },
+    {
+      "event": "Philly Fed Manufacturing Index",
+      "impact": "MEDIUM",
+      "symbol": "XAUUSD",
+      "timestamp_utc": "2026-12-17T13:30:00+00:00",
+      "forecast": "11.8",
+      "previous": "6.3",
+      "action": "SELL",
+      "confidence": 71,
+      "rationale": "Stronger forecast (11.8 vs 6.3) favors USD strength and downward pressure on XAUUSD."
+    },
+    {
+      "event": "Revised UoM Consumer Sentiment",
+      "impact": "MEDIUM",
+      "symbol": "XAUUSD",
+      "timestamp_utc": "2026-12-18T15:00:00+00:00",
+      "forecast": "55.8",
+      "previous": "55.7",
+      "action": "SELL",
+      "confidence": 71,
+      "rationale": "Stronger forecast (55.8 vs 55.7) favors USD strength and downward pressure on XAUUSD."
+    },
+    {
+      "event": "Revised UoM Inflation Expectations",
+      "impact": "MEDIUM",
+      "symbol": "XAUUSD",
+      "timestamp_utc": "2026-12-18T15:00:00+00:00",
+      "forecast": "\u2014",
+      "previous": "3.5%",
+      "action": "SELL",
+      "confidence": 58,
+      "rationale": "No numeric forecast posted yet; hawkish rate/inflation risk leans bearish XAUUSD."
+    }
+  ]
 }
