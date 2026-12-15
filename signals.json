@@ -1,29 +1,7 @@
 {
-  "generated_at_utc": "2026-12-15 13:15 UTC",
+  "generated_at_utc": "2026-12-15 15:26 UTC",
   "symbol": "XAUUSD",
   "signals": [
-    {
-      "event": "Core PPI m/m",
-      "impact": "HIGH",
-      "symbol": "XAUUSD",
-      "timestamp_utc": "2026-12-15T13:30:00+00:00",
-      "forecast": "0.2%",
-      "previous": "0.3%",
-      "action": "BUY",
-      "confidence": 78,
-      "rationale": "Forecast (0.2%) < previous (0.3%), pointing to easing price pressure and supportive conditions for XAUUSD."
-    },
-    {
-      "event": "PPI m/m",
-      "impact": "HIGH",
-      "symbol": "XAUUSD",
-      "timestamp_utc": "2026-12-15T13:30:00+00:00",
-      "forecast": "-0.1%",
-      "previous": "0.3%",
-      "action": "BUY",
-      "confidence": 78,
-      "rationale": "Forecast (-0.1%) < previous (0.3%), pointing to easing price pressure and supportive conditions for XAUUSD."
-    },
     {
       "event": "Core Retail Sales m/m",
       "impact": "HIGH",
