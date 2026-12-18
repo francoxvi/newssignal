@@ -1,28 +1,5 @@
 {
-  "generated_at_utc": "2026-12-18 14:35 UTC",
+  "generated_at_utc": "2026-12-18 15:28 UTC",
   "symbol": "XAUUSD",
-  "signals": [
-    {
-      "event": "Revised UoM Consumer Sentiment",
-      "impact": "MEDIUM",
-      "symbol": "XAUUSD",
-      "timestamp_utc": "2026-12-18T15:00:00+00:00",
-      "forecast": "55.8",
-      "previous": "55.7",
-      "action": "SELL",
-      "confidence": 71,
-      "rationale": "Stronger forecast (55.8 vs 55.7) favors USD strength and downward pressure on XAUUSD."
-    },
-    {
-      "event": "Revised UoM Inflation Expectations",
-      "impact": "MEDIUM",
-      "symbol": "XAUUSD",
-      "timestamp_utc": "2026-12-18T15:00:00+00:00",
-      "forecast": "\u2014",
-      "previous": "3.5%",
-      "action": "SELL",
-      "confidence": 58,
-      "rationale": "No numeric forecast posted yet; hawkish rate/inflation risk leans bearish XAUUSD."
-    }
-  ]
+  "signals": []
 }
