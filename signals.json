@@ -1,17 +1,5 @@
 {
-  "generated_at_utc": "2027-01-02 13:35 UTC",
+  "generated_at_utc": "2027-01-02 14:24 UTC",
   "symbol": "XAUUSD",
-  "signals": [
-    {
-      "event": "President Trump Speaks",
-      "impact": "MEDIUM",
-      "symbol": "XAUUSD",
-      "timestamp_utc": "2027-01-02T14:00:00+00:00",
-      "forecast": "\u2014",
-      "previous": "\u2014",
-      "action": "BUY",
-      "confidence": 58,
-      "rationale": "No numeric forecast posted yet; baseline pre-event Gold bias set to BUY."
-    }
-  ]
+  "signals": []
 }
